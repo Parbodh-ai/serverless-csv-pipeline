@@ -41,3 +41,18 @@ variable "cleanup_max_age_hours" {
   description = "files older than this get deleted"
   default     = 168 # 7 days
 }
+
+variable "vpc_cidr" {
+  description = "address range for the whole VPC"
+  default     = "10.0.0.0/16"
+}
+
+variable "azs" {
+  description = "two availability zones = survives one data centre going down"
+  default     = ["us-east-1a", "us-east-1b"]
+}
+
+variable "enable_nat" {
+  description = "NAT gateway costs ~$32/month on real AWS. off: we use VPC endpoints instead"
+  default     = false
+}
