@@ -1,0 +1,38 @@
+terraform {
+  required_providers {
+    aws     = { source = "hashicorp/aws", version = ">= 5.0" }
+    archive = { source = "hashicorp/archive" }
+    random  = { source = "hashicorp/random" }
+  }
+}
+
+# point everything at floci with fake creds
+# for real AWS you'd delete the endpoints block + fake keys, rest stays same
+provider "aws" {
+  region                      = var.region
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  skip_metadata_api_check     = true
+  s3_use_path_style           = true
+
+    endpoints {
+    s3             = var.floci_endpoint
+    dynamodb       = var.floci_endpoint
+    sqs            = var.floci_endpoint
+    lambda         = var.floci_endpoint
+    iam            = var.floci_endpoint
+    sts            = var.floci_endpoint
+    apigatewayv2   = var.floci_endpoint
+    kms            = var.floci_endpoint
+    secretsmanager = var.floci_endpoint
+    ssm            = var.floci_endpoint
+    cognitoidp     = var.floci_endpoint
+    cloudwatch     = var.floci_endpoint
+    logs           = var.floci_endpoint
+    sns            = var.floci_endpoint
+    events         = var.floci_endpoint
+    cloudtrail     = var.floci_endpoint
+  }
+}

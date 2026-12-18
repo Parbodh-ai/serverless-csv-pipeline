@@ -1,0 +1,25 @@
+output "api_endpoint" {
+  value = aws_apigatewayv2_api.api.api_endpoint
+}
+
+output "jobs_queue_url" {
+  value = aws_sqs_queue.jobs.id
+}
+
+output "dlq_url" {
+  value = aws_sqs_queue.dlq.id
+}
+
+output "admin_token" {
+  value     = random_password.admin_token.result
+  sensitive = true # terraform hides it unless you ask specifically
+}
+
+output "cognito_client_id" {
+  value = aws_cognito_user_pool_client.app.id
+}
+
+output "test_user_password" {
+  value     = random_password.test_user.result
+  sensitive = true
+}

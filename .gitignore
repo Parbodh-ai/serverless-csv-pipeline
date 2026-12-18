@@ -1,0 +1,26 @@
+@"
+# terraform state = contains secrets in plain text. NEVER commit.
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# terraform working files
+.terraform/
+terraform/build/
+crash.log
+
+# generated zips
+*.zip
+
+# test leftovers
+audit/
+result.json
+payload.json
+intern-*.csv
+
+# python / editor junk
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+"@ | Set-Content -Path .gitignore -Encoding ascii
