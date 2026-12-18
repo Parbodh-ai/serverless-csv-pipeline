@@ -1,20 +1,35 @@
-# end-to-end test: get upload link -> upload -> wait -> fetch report
-$name = "test-$(Get-Date -Format HHmmss).csv"
-$api  = terraform -chdir="$PSScriptRoot\terraform" output -raw api_endpoint
+# end-to-end test: get upload link -> upload -> poll until the report appears
+# exits 1 on failure so CI (GitHub Actions) marks the run as failed
+$ErrorActionPreference = "Stop"
+
+$tfDir  = Join-Path $PSScriptRoot "terraform"
+$sample = Join-Path $PSScriptRoot "sample.csv"
+$name   = "test-$(Get-Date -Format HHmmss).csv"
+$api    = terraform "-chdir=$tfDir" output -raw api_endpoint
 
 Write-Host "1. asking API for upload link for $name"
-$res = Invoke-RestMethod -Method Post -Uri "$api/upload" -ContentType "application/json" -Body "{`"file_name`":`"$name`"}"
+$body = @{ file_name = $name } | ConvertTo-Json
+$res  = Invoke-RestMethod -Method Post -Uri "$api/upload" -ContentType "application/json" -Body $body
 
 Write-Host "2. uploading sample.csv"
-Invoke-WebRequest -Uri $res.upload_url -Method Put -InFile "$PSScriptRoot\sample.csv" -UseBasicParsing | Out-Null
+Invoke-WebRequest -Uri $res.upload_url -Method Put -InFile $sample -UseBasicParsing | Out-Null
 
-Write-Host "3. waiting 20s for processing..."
-Start-Sleep -Seconds 20
-
-Write-Host "4. fetching report"
-try {
-    $report = Invoke-RestMethod -Uri "$api/reports/$name"
-    Write-Host "PASS: $($report.row_count) rows, $($report.column_count) columns" -ForegroundColor Green
-} catch {
-    Write-Host "FAIL: $($_.ErrorDetails.Message)" -ForegroundColor Red
+Write-Host "3. waiting for processing (up to 120s, first run is slow = cold start)"
+$deadline = (Get-Date).AddSeconds(120)
+while ((Get-Date) -lt $deadline) {
+    try {
+        $report = Invoke-RestMethod -Uri "$api/reports/$name"
+    } catch {
+        Start-Sleep -Seconds 5
+        continue
+    }
+    # don't just check "a report exists" - check it's CORRECT
+    if ($report.row_count -eq 5 -and $report.column_count -eq 5) {
+        Write-Host "PASS: $($report.row_count) rows, $($report.column_count) columns" -ForegroundColor Green
+        exit 0
+    }
+    Write-Host "FAIL: wrong numbers - rows=$($report.row_count) cols=$($report.column_count)" -ForegroundColor Red
+    exit 1
 }
+Write-Host "FAIL: no report for $name after 120s" -ForegroundColor Red
+exit 1

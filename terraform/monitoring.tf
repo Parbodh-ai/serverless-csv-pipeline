@@ -49,7 +49,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
   evaluation_periods  = 1
   threshold           = 0
   comparison_operator = "GreaterThanThreshold"
-  treat_missing_data  = "notBreaching" # no data = assume fine
+  treat_missing_data  = "notBreaching"             # no data = assume fine
   alarm_actions       = [aws_sns_topic.alerts.arn] # shout when it goes bad
   ok_actions          = [aws_sns_topic.alerts.arn] # shout when it recovers
 }
@@ -100,8 +100,8 @@ resource "aws_cloudwatch_dashboard" "main" {
       {
         type = "metric", x = 0, y = 0, width = 12, height = 6
         properties = {
-          title   = "Processor: runs, errors"
-          region  = var.region
+          title  = "Processor: runs, errors"
+          region = var.region
           metrics = [
             ["AWS/Lambda", "Invocations", "FunctionName", aws_lambda_function.processor.function_name],
             ["AWS/Lambda", "Errors", "FunctionName", aws_lambda_function.processor.function_name]
@@ -112,8 +112,8 @@ resource "aws_cloudwatch_dashboard" "main" {
       {
         type = "metric", x = 12, y = 0, width = 12, height = 6
         properties = {
-          title   = "Queues: waiting jobs + failed jobs"
-          region  = var.region
+          title  = "Queues: waiting jobs + failed jobs"
+          region = var.region
           metrics = [
             ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", aws_sqs_queue.jobs.name],
             ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", aws_sqs_queue.dlq.name]

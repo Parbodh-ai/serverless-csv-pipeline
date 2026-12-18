@@ -21,11 +21,11 @@ resource "aws_cognito_user_pool_client" "app" {
 
 # a test user with a random password (no human-typed passwords in code)
 resource "random_password" "test_user" {
-  length           = 16
-  special          = false
-  min_upper        = 1
-  min_lower        = 1
-  min_numeric      = 1
+  length      = 16
+  special     = false
+  min_upper   = 1
+  min_lower   = 1
+  min_numeric = 1
 }
 
 resource "aws_cognito_user" "test" {

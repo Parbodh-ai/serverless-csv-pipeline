@@ -3,8 +3,8 @@ data "aws_caller_identity" "me" {}
 # our own encryption key (a "customer managed key")
 resource "aws_kms_key" "data" {
   description             = "encrypts csv files, queue messages and reports"
-  deletion_window_in_days = 7     # safety delay before a key can really be deleted
-  enable_key_rotation     = true  # AWS rotates the key material every year
+  deletion_window_in_days = 7    # safety delay before a key can really be deleted
+  enable_key_rotation     = true # AWS rotates the key material every year
 
   # key policy = who can manage/use THIS key (separate from IAM policies)
   policy = jsonencode({

@@ -17,7 +17,7 @@ provider "aws" {
   skip_metadata_api_check     = true
   s3_use_path_style           = true
 
-    endpoints {
+  endpoints {
     s3             = var.floci_endpoint
     dynamodb       = var.floci_endpoint
     sqs            = var.floci_endpoint

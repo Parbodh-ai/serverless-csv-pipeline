@@ -13,7 +13,7 @@ resource "aws_dynamodb_table" "reports" {
     name = "file_name"
     type = "S"
   }
-    server_side_encryption {
+  server_side_encryption {
     enabled     = true
     kms_key_arn = aws_kms_key.data.arn
   }
@@ -21,13 +21,13 @@ resource "aws_dynamodb_table" "reports" {
 
 # ---------- queues ----------
 resource "aws_sqs_queue" "dlq" {
-  name = "csv-jobs-dlq"
+  name              = "csv-jobs-dlq"
   kms_master_key_id = aws_kms_key.data.id
 }
 
 resource "aws_sqs_queue" "jobs" {
   name                       = "csv-jobs"
-  kms_master_key_id = aws_kms_key.data.id
+  kms_master_key_id          = aws_kms_key.data.id
   visibility_timeout_seconds = 30 # must be >= lambda timeout
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.dlq.arn
