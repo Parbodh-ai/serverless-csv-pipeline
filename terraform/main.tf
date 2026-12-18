@@ -84,7 +84,8 @@ resource "aws_iam_role_policy" "lambda_permissions" {
       { Effect = "Allow", Action = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"], Resource = aws_sqs_queue.jobs.arn },
       { Effect = "Allow", Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], Resource = "*" },
       { Effect = "Allow", Action = ["kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey"], Resource = aws_kms_key.data.arn },
-      { Effect = "Allow", Action = ["secretsmanager:GetSecretValue"], Resource = aws_secretsmanager_secret.admin.arn }
+      { Effect = "Allow", Action = ["secretsmanager:GetSecretValue"], Resource = aws_secretsmanager_secret.admin.arn },
+      { Effect = "Allow", Action = ["ec2:CreateNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DeleteNetworkInterface", "ec2:AssignPrivateIpAddresses", "ec2:UnassignPrivateIpAddresses"], Resource = "*" }
     ]
   })
 }
@@ -114,6 +115,11 @@ resource "aws_lambda_function" "processor" {
 
   environment {
     variables = { LOCAL_ENDPOINT = var.lambda_endpoint }
+  }
+  # run inside the private subnets, behind the lambda security group
+  vpc_config {
+    subnet_ids         = [for s in aws_subnet.private : s.id]
+    security_group_ids = [aws_security_group.lambda.id]
   }
 }
 
