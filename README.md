@@ -9,7 +9,7 @@ Everything is written in Terraform and tested locally on [Floci](https://github.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     U([User]) -->|"POST /upload"| APIGW["API Gateway"]
     APIGW --> API["csv-api Lambda"]
     API -->|"presigned upload link"| U
