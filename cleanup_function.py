@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 
 import boto3
 from botocore.config import Config
@@ -19,7 +19,7 @@ def lambda_handler(event, context):
     if isinstance(event, dict) and "max_age_hours" in event:
         max_age_hours = float(event["max_age_hours"])
 
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=max_age_hours)
     print(f"cleanup started: deleting files older than {max_age_hours}h (before {cutoff.isoformat()})")
 
     deleted, kept = 0, 0

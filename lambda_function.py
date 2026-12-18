@@ -3,7 +3,7 @@ import io
 import json
 import os
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import boto3
 
@@ -62,7 +62,7 @@ def process_s3_record(record):
         "row_count": len(rows),
         "column_count": len(columns),
         "columns": json.dumps(column_summary),
-        "processed_at": datetime.now(timezone.utc).isoformat(),
+        "processed_at": datetime.now(UTC).isoformat(),
     })
     print(f"saved report for {key}: {len(rows)} rows")
 
