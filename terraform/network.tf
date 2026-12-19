@@ -4,7 +4,7 @@ locals {
   private_subnets = { for i, az in var.azs : az => cidrsubnet(var.vpc_cidr, 8, i + 11) } # 10.0.11.0/24, 10.0.12.0/24
 
   # AWS services our lambdas call that need an "interface" endpoint (private tunnel)
-  interface_endpoints = ["sqs", "secretsmanager", "kms", "logs"]
+  interface_endpoints = ["sqs", "secretsmanager", "kms", "logs", "ecr.api", "ecr.dkr"]
 }
 
 # ---------- the gated society ----------

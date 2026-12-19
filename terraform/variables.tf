@@ -56,3 +56,13 @@ variable "enable_nat" {
   description = "NAT gateway costs ~$32/month on real AWS. off: we use VPC endpoints instead"
   default     = false
 }
+
+variable "dashboard_image_tag" {
+  description = "which image version ECS runs (immutable tag in ECR)"
+  default     = "v1"
+}
+
+variable "dashboard_count" {
+  description = "how many copies of the dashboard to keep running"
+  default     = 2
+}
