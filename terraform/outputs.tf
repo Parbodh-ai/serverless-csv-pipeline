@@ -51,3 +51,7 @@ output "target_group_arn" {
 output "db_endpoint" {
   value = aws_db_instance.main.address
 }
+
+output "web_instance_id" {
+  value = aws_instance.web.id
+}

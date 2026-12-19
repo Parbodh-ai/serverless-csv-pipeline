@@ -81,3 +81,13 @@ variable "dashboard_max" {
   description = "never more than this (cost cap)"
   default     = 6
 }
+
+variable "ssh_public_key_path" {
+  description = "public half of your SSH key (the private half never leaves your laptop)"
+  default     = "~/.ssh/floci_ec2.pub"
+}
+
+variable "ssh_allowed_cidr" {
+  description = "who may SSH in. real AWS: your own IP/32 only, NEVER 0.0.0.0/0"
+  default     = "0.0.0.0/0"
+}
