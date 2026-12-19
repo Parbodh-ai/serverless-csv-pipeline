@@ -36,5 +36,7 @@ provider "aws" {
     events         = var.floci_endpoint
     cloudtrail     = var.floci_endpoint
     ecr            = var.floci_endpoint
+    ecs            = var.floci_endpoint
+    elbv2          = var.floci_endpoint
   }
 }
