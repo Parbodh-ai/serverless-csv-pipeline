@@ -23,6 +23,9 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
 
+      - name: throwaway ssh key (terraform reads ~/.ssh/floci_ec2.pub for the EC2 key pair)
+        run: ssh-keygen -t ed25519 -f ~/.ssh/floci_ec2 -N "" -q
+
       - name: terraform fmt
         working-directory: terraform
         run: terraform fmt -check -recursive
@@ -84,6 +87,9 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false # so "terraform output -raw" returns clean values for test.ps1
+
+      - name: throwaway ssh key (terraform reads ~/.ssh/floci_ec2.pub for the EC2 key pair)
+        run: ssh-keygen -t ed25519 -f ~/.ssh/floci_ec2 -N "" -q
 
       - name: terraform apply
         working-directory: terraform
