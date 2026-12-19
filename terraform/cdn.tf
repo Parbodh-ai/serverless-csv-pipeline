@@ -53,6 +53,7 @@ resource "aws_cloudfront_distribution" "frontend" {
   price_class         = "PriceClass_100" # cheapest: US/Europe edges only
   aliases             = [local.app_domain]
   is_ipv6_enabled     = true
+  web_acl_id          = aws_wafv2_web_acl.edge.arn
 
   origin {
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
