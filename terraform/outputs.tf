@@ -39,3 +39,11 @@ output "ecr_repository_url" {
 output "ecs_cluster" {
   value = aws_ecs_cluster.main.name
 }
+
+output "alb_dns_name" {
+  value = aws_lb.dashboard.dns_name
+}
+
+output "target_group_arn" {
+  value = aws_lb_target_group.dashboard.arn
+}
