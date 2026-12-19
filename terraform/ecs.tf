@@ -59,7 +59,8 @@ resource "aws_iam_role_policy" "dashboard_task" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["dynamodb:Scan"], Resource = aws_dynamodb_table.reports.arn }, # read-only!
-      { Effect = "Allow", Action = ["kms:Decrypt"], Resource = aws_kms_key.data.arn }              # table is encrypted
+      { Effect = "Allow", Action = ["kms:Decrypt"], Resource = aws_kms_key.data.arn },             # table is encrypted
+      { Effect = "Allow", Action = ["secretsmanager:GetSecretValue"], Resource = aws_secretsmanager_secret.db.arn }
     ]
   })
 }
@@ -81,7 +82,8 @@ resource "aws_ecs_task_definition" "dashboard" {
     portMappings = [{ containerPort = 8000, protocol = "tcp" }]
     environment = [
       { name = "LOCAL_ENDPOINT", value = var.lambda_endpoint },
-      { name = "TABLE_NAME", value = aws_dynamodb_table.reports.name }
+      { name = "TABLE_NAME", value = aws_dynamodb_table.reports.name },
+      { name = "DB_SECRET_ID", value = aws_secretsmanager_secret.db.name }
     ]
     logConfiguration = {
       logDriver = "awslogs"
@@ -114,6 +116,14 @@ resource "aws_security_group" "dashboard" {
     to_port     = 443
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "postgres to the database"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
   }
 }
 

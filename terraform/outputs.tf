@@ -47,3 +47,7 @@ output "alb_dns_name" {
 output "target_group_arn" {
   value = aws_lb_target_group.dashboard.arn
 }
+
+output "db_endpoint" {
+  value = aws_db_instance.main.address
+}
