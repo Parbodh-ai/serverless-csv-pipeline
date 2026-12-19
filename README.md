@@ -52,10 +52,11 @@ You need: Docker Desktop, Terraform, AWS CLI v2, PowerShell.
 
 ```powershell
 # 1. start floci (fake AWS) with IAM checks turned on
-docker run -d --name floci -p 4566:4566 `
+#    -p 8080:80 publishes the load balancer's listener so the dashboard is reachable at http://localhost:8080
+docker run -d --name floci -p 4566:4566 -p 8080:80 `
   -v //var/run/docker.sock:/var/run/docker.sock `
   -e FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED=true `
-  floci/floci:latest
+  floci/floci:2.7.0
 
 # 2. dummy creds (floci doesn't need real ones)
 aws configure set aws_access_key_id test
@@ -70,6 +71,16 @@ cd ..
 
 # 4. end-to-end test
 powershell -ExecutionPolicy Bypass -File .\test.ps1
+
+# 5. dashboard: build the image, push it to ECR, then roll ECS
+#    (Windows only: add "127.0.0.1 000000000000.dkr.ecr.us-east-1.localhost" to your hosts file first)
+docker build -t csv-dashboard:v1 dashboard
+$repo = terraform -chdir=terraform output -raw ecr_repository_url
+aws --endpoint-url http://localhost:4566 ecr get-login-password | docker login --username AWS --password-stdin $repo.Split('/')[0]
+docker tag csv-dashboard:v1 "${repo}:v1"
+docker push "${repo}:v1"
+aws --endpoint-url http://localhost:4566 ecs update-service --cluster csv-cluster --service csv-dashboard --force-new-deployment
+# then open http://localhost:8080 and refresh: "served by container" switches between the 2 tasks
 ```
 
 `test.ps1` gets an upload link, uploads `sample.csv`, waits for the report and checks the numbers are right. It exits 1 if anything's off so CI can catch it.

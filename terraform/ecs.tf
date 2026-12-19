@@ -101,11 +101,11 @@ resource "aws_security_group" "dashboard" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description = "app port from inside the VPC"
-    from_port   = 8000
-    to_port     = 8000
-    protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr]
+    description     = "app port ONLY from the load balancer"
+    from_port       = 8000
+    to_port         = 8000
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id] # a group, not IPs
   }
 
   egress {
@@ -130,4 +130,14 @@ resource "aws_ecs_service" "dashboard" {
     security_groups  = [aws_security_group.dashboard.id]
     assign_public_ip = false
   }
+
+  load_balancer {
+    target_group_arn = aws_lb_target_group.dashboard.arn
+    container_name   = "dashboard"
+    container_port   = 8000
+  }
+
+  health_check_grace_period_seconds = 30 # give new tasks 30s to start before health checks count
+
+  depends_on = [aws_lb_listener.http]
 }
