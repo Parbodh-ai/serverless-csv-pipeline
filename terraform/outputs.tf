@@ -31,3 +31,7 @@ output "vpc_id" {
 output "private_subnet_ids" {
   value = [for s in aws_subnet.private : s.id]
 }
+
+output "ecr_repository_url" {
+  value = aws_ecr_repository.dashboard.repository_url
+}
