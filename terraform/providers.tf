@@ -41,5 +41,9 @@ provider "aws" {
     rds            = var.floci_endpoint
     appautoscaling = var.floci_endpoint
     autoscaling    = var.floci_endpoint
+    cloudfront     = var.floci_endpoint
+    route53        = var.floci_endpoint
+    acm            = var.floci_endpoint
+    wafv2          = var.floci_endpoint
   }
 }

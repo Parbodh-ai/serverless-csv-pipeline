@@ -52,3 +52,10 @@ output "db_endpoint" {
   value = aws_db_instance.main.address
 }
 
+output "cdn_domain" {
+  value = aws_cloudfront_distribution.frontend.domain_name
+}
+
+output "cdn_distribution_id" {
+  value = aws_cloudfront_distribution.frontend.id
+}
