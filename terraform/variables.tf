@@ -91,3 +91,9 @@ variable "ssh_allowed_cidr" {
   description = "who may SSH in. real AWS: your own IP/32 only, NEVER 0.0.0.0/0"
   default     = "0.0.0.0/0"
 }
+
+variable "domain_name" {
+  description = "root domain. example.com is reserved for demos; use a domain you own on real AWS"
+  type        = string
+  default     = "example.com"
+}

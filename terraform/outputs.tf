@@ -59,3 +59,11 @@ output "cdn_domain" {
 output "cdn_distribution_id" {
   value = aws_cloudfront_distribution.frontend.id
 }
+
+output "app_url" {
+  value = "https://${local.app_domain}"
+}
+
+output "name_servers" {
+  value = aws_route53_zone.main.name_servers
+}
