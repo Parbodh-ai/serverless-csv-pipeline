@@ -39,5 +39,6 @@ provider "aws" {
     ecs            = var.floci_endpoint
     elbv2          = var.floci_endpoint
     rds            = var.floci_endpoint
+    appautoscaling = var.floci_endpoint
   }
 }

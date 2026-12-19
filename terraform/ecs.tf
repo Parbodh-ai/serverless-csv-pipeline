@@ -147,6 +147,11 @@ resource "aws_ecs_service" "dashboard" {
     container_port   = 8000
   }
 
+  # autoscaling changes desired_count at runtime - terraform must not fight it
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
+
   health_check_grace_period_seconds = 30 # give new tasks 30s to start before health checks count
 
   depends_on = [aws_lb_listener.http]

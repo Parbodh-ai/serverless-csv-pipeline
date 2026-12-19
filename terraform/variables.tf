@@ -71,3 +71,13 @@ variable "db_multi_az" {
   description = "standby copy in a 2nd AZ for automatic failover. doubles the DB cost on real AWS"
   default     = false
 }
+
+variable "dashboard_min" {
+  description = "never fewer than this (2 = one per AZ, survives an AZ failure)"
+  default     = 2
+}
+
+variable "dashboard_max" {
+  description = "never more than this (cost cap)"
+  default     = 6
+}
