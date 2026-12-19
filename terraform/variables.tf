@@ -59,10 +59,15 @@ variable "enable_nat" {
 
 variable "dashboard_image_tag" {
   description = "which image version ECS runs (immutable tag in ECR)"
-  default     = "v1"
+  default     = "v2"
 }
 
 variable "dashboard_count" {
   description = "how many copies of the dashboard to keep running"
   default     = 2
+}
+
+variable "db_multi_az" {
+  description = "standby copy in a 2nd AZ for automatic failover. doubles the DB cost on real AWS"
+  default     = false
 }

@@ -5,6 +5,7 @@ import socket
 from decimal import Decimal
 
 import boto3
+import psycopg
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
@@ -13,6 +14,16 @@ ENDPOINT = os.environ.get("LOCAL_ENDPOINT") or None
 TABLE_NAME = os.environ.get("TABLE_NAME", "file_reports")
 
 table = boto3.resource("dynamodb", endpoint_url=ENDPOINT).Table(TABLE_NAME)
+secrets = boto3.client("secretsmanager", endpoint_url=ENDPOINT)
+DB_SECRET_ID = os.environ.get("DB_SECRET_ID")
+_db_conf = None  # cached after first read, like the admin token in the api lambda
+
+
+def db_conf():
+    global _db_conf
+    if _db_conf is None:
+        _db_conf = json.loads(secrets.get_secret_value(SecretId=DB_SECRET_ID)["SecretString"])
+    return _db_conf
 app = FastAPI(title="csv dashboard")
 
 
@@ -34,6 +45,16 @@ def health():
     # the load balancer will call this every few seconds to check the container is alive
     return {"status": "ok"}
 
+
+@app.get("/db")
+def db_check():
+    c = db_conf()
+    with psycopg.connect(
+        host=c["host"], port=c["port"], dbname=c["dbname"],
+        user=c["username"], password=c["password"], connect_timeout=5,
+    ) as conn:
+        version, db_time = conn.execute("select version(), now()").fetchone()
+    return {"connected": True, "postgres": version, "db_time": str(db_time)}
 
 @app.get("/api/reports")
 def api_reports():
