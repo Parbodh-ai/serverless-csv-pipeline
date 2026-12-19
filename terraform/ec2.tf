@@ -49,11 +49,11 @@ resource "aws_security_group" "web" {
   }
 
   ingress {
-    description = "web"
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    description     = "web, ONLY from the load balancer"
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
   }
 
   egress {
@@ -93,15 +93,3 @@ resource "aws_launch_template" "web" {
   }
 }
 
-# ---------- one server built from the recipe ----------
-resource "aws_instance" "web" {
-  subnet_id                   = aws_subnet.public[var.azs[0]].id
-  associate_public_ip_address = true
-
-  launch_template {
-    id      = aws_launch_template.web.id
-    version = "$Latest"
-  }
-
-  tags = { Name = "csv-web-1" }
-}
