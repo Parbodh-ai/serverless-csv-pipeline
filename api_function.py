@@ -8,7 +8,7 @@ from decimal import Decimal
 import boto3
 from botocore.config import Config
 
-ENDPOINT = os.environ.get("LOCAL_ENDPOINT")
+ENDPOINT = os.environ.get("LOCAL_ENDPOINT") or None
 PUBLIC_ENDPOINT = os.environ.get("PUBLIC_ENDPOINT") or ENDPOINT
 ADMIN_SECRET_ID = os.environ.get("ADMIN_SECRET_ID")
 BUCKET = "uploads"

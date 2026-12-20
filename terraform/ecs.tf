@@ -81,7 +81,7 @@ resource "aws_ecs_task_definition" "dashboard" {
     essential    = true
     portMappings = [{ containerPort = 8000, protocol = "tcp" }]
     environment = [
-      { name = "LOCAL_ENDPOINT", value = var.lambda_endpoint },
+      { name = "LOCAL_ENDPOINT", value = local.lambda_endpoint },
       { name = "TABLE_NAME", value = aws_dynamodb_table.reports.name },
       { name = "DB_SECRET_ID", value = aws_secretsmanager_secret.db.name }
     ]

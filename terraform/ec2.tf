@@ -68,7 +68,7 @@ resource "aws_security_group" "web" {
 # ---------- the reusable recipe for a web server ----------
 resource "aws_launch_template" "web" {
   name_prefix   = "csv-web-"
-  image_id      = "ami-amazonlinux2023"
+  image_id      = local.ami_id
   instance_type = "t3.micro"
   key_name      = aws_key_pair.me.key_name
 

@@ -42,7 +42,7 @@ resource "aws_lambda_function" "cleanup" {
 
   environment {
     variables = {
-      LOCAL_ENDPOINT = var.lambda_endpoint
+      LOCAL_ENDPOINT = local.lambda_endpoint
       BUCKET         = aws_s3_bucket.uploads.id
       MAX_AGE_HOURS  = var.cleanup_max_age_hours
     }

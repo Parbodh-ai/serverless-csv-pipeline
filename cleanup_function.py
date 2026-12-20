@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 import boto3
 from botocore.config import Config
 
-ENDPOINT = os.environ.get("LOCAL_ENDPOINT")
+ENDPOINT = os.environ.get("LOCAL_ENDPOINT") or None
 BUCKET = os.environ.get("BUCKET", "uploads")
 DEFAULT_MAX_AGE_HOURS = float(os.environ.get("MAX_AGE_HOURS", "168"))  # 168h = 7 days
 
