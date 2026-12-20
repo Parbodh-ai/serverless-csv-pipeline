@@ -17,6 +17,9 @@ resource "aws_dynamodb_table" "reports" {
     enabled     = true
     kms_key_arn = aws_kms_key.data.arn
   }
+  point_in_time_recovery {
+    enabled = true # can rewind the table to any second in the last 35 days
+  }
 }
 
 # ---------- queues ----------
