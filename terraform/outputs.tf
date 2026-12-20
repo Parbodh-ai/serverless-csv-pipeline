@@ -61,11 +61,11 @@ output "cdn_distribution_id" {
 }
 
 output "app_url" {
-  value = "https://${local.app_domain}"
+  value = local.custom_domain ? "https://${local.app_domain}" : "https://${aws_cloudfront_distribution.frontend.domain_name}"
 }
 
 output "name_servers" {
-  value = aws_route53_zone.main.name_servers
+  value = one(aws_route53_zone.main[*].name_servers)
 }
 
 output "backup_role_arn" {

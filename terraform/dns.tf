@@ -1,15 +1,19 @@
 # Route 53 = phone book, ACM = the site's ID card for HTTPS
+# switch: on for floci, off on real AWS unless enable_custom_domain = true (needs a domain you OWN)
 
 locals {
-  app_domain = "app.${var.domain_name}"
+  app_domain    = "app.${var.domain_name}"
+  custom_domain = var.enable_custom_domain != null ? var.enable_custom_domain : local.is_floci
 }
 
 resource "aws_route53_zone" "main" {
-  name = var.domain_name
+  count = local.custom_domain ? 1 : 0
+  name  = var.domain_name
 }
 
-# certificate for CloudFront MUST be in us-east-1 (we already are)
+# certificate for CloudFront MUST be in us-east-1
 resource "aws_acm_certificate" "site" {
+  count             = local.custom_domain ? 1 : 0
   domain_name       = local.app_domain
   validation_method = "DNS"
 
@@ -21,14 +25,14 @@ resource "aws_acm_certificate" "site" {
 # ACM says "put this record in your DNS to prove you own the domain"; we do it automatically
 resource "aws_route53_record" "cert_validation" {
   for_each = {
-    for o in aws_acm_certificate.site.domain_validation_options : o.domain_name => {
+    for o in flatten(aws_acm_certificate.site[*].domain_validation_options) : o.domain_name => {
       name   = o.resource_record_name
       type   = o.resource_record_type
       record = o.resource_record_value
     }
   }
 
-  zone_id         = aws_route53_zone.main.zone_id
+  zone_id         = aws_route53_zone.main[0].zone_id
   name            = each.value.name
   type            = each.value.type
   records         = [each.value.record]
@@ -36,19 +40,19 @@ resource "aws_route53_record" "cert_validation" {
   allow_overwrite = true
 }
 
-# waits until ACM says ISSUED
 resource "aws_acm_certificate_validation" "site" {
-  certificate_arn         = aws_acm_certificate.site.arn
+  count                   = local.custom_domain ? 1 : 0
+  certificate_arn         = aws_acm_certificate.site[0].arn
   validation_record_fqdns = [for r in aws_route53_record.cert_validation : r.fqdn]
 
   timeouts {
-    create = "5m" # fail fast instead of hanging for an hour if validation never happens
+    create = "5m"
   }
 }
 
-# app.example.com -> CloudFront (alias record: free, and works at any level of the domain)
 resource "aws_route53_record" "app_a" {
-  zone_id = aws_route53_zone.main.zone_id
+  count   = local.custom_domain ? 1 : 0
+  zone_id = aws_route53_zone.main[0].zone_id
   name    = local.app_domain
   type    = "A"
 
@@ -60,7 +64,8 @@ resource "aws_route53_record" "app_a" {
 }
 
 resource "aws_route53_record" "app_aaaa" {
-  zone_id = aws_route53_zone.main.zone_id
+  count   = local.custom_domain ? 1 : 0
+  zone_id = aws_route53_zone.main[0].zone_id
   name    = local.app_domain
   type    = "AAAA"
 
@@ -69,4 +74,26 @@ resource "aws_route53_record" "app_aaaa" {
     zone_id                = aws_cloudfront_distribution.frontend.hosted_zone_id
     evaluate_target_health = false
   }
+}
+
+# "same thing, new address" - without these, adding count would destroy + recreate everything
+moved {
+  from = aws_route53_zone.main
+  to   = aws_route53_zone.main[0]
+}
+moved {
+  from = aws_acm_certificate.site
+  to   = aws_acm_certificate.site[0]
+}
+moved {
+  from = aws_acm_certificate_validation.site
+  to   = aws_acm_certificate_validation.site[0]
+}
+moved {
+  from = aws_route53_record.app_a
+  to   = aws_route53_record.app_a[0]
+}
+moved {
+  from = aws_route53_record.app_aaaa
+  to   = aws_route53_record.app_aaaa[0]
 }

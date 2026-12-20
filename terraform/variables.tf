@@ -132,3 +132,8 @@ variable "dr_region" {
   type        = string
   default     = "us-west-2"
 }
+variable "enable_custom_domain" {
+  description = "null = automatic (on for floci, off for real AWS). set true only for a domain you OWN"
+  type        = bool
+  default     = null
+}

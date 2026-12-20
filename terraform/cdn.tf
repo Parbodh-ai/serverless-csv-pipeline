@@ -1,7 +1,7 @@
 # static frontend: private S3 bucket, only CloudFront can read it (OAC)
 
 resource "aws_s3_bucket" "frontend" {
-  bucket        = "csv-frontend"
+  bucket        = "csv-frontend${local.name_suffix}"
   force_destroy = true
 }
 
@@ -51,7 +51,7 @@ resource "aws_cloudfront_distribution" "frontend" {
   comment             = "csv pipeline frontend"
   default_root_object = "index.html"
   price_class         = "PriceClass_100" # cheapest: US/Europe edges only
-  aliases             = [local.app_domain]
+  aliases             = local.custom_domain ? [local.app_domain] : []
   is_ipv6_enabled     = true
   web_acl_id          = aws_wafv2_web_acl.edge.arn
 
@@ -78,9 +78,11 @@ resource "aws_cloudfront_distribution" "frontend" {
 
   # default *.cloudfront.net cert for now; our own domain + ACM cert in step 2
   viewer_certificate {
-    acm_certificate_arn      = aws_acm_certificate_validation.site.certificate_arn
-    ssl_support_method       = "sni-only"     # free; "vip" costs $600/month
-    minimum_protocol_version = "TLSv1.2_2021" # no old, weak TLS
+    # own domain: our ACM cert. no domain: CloudFront's free *.cloudfront.net cert
+    cloudfront_default_certificate = !local.custom_domain
+    acm_certificate_arn            = one(aws_acm_certificate_validation.site[*].certificate_arn)
+    ssl_support_method             = local.custom_domain ? "sni-only" : null
+    minimum_protocol_version       = local.custom_domain ? "TLSv1.2_2021" : "TLSv1"
   }
 }
 

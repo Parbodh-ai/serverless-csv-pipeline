@@ -1,6 +1,6 @@
 # separate bucket just for audit logs (never mix logs with app data)
 resource "aws_s3_bucket" "audit" {
-  bucket        = "csv-audit-logs"
+  bucket        = "csv-audit-logs${local.name_suffix}"
   force_destroy = true
 }
 

@@ -10,7 +10,7 @@ resource "aws_kms_key" "dr" {
 
 resource "aws_s3_bucket" "uploads_dr" {
   provider      = aws.dr
-  bucket        = "csv-uploads-dr"
+  bucket        = "csv-uploads-dr${local.name_suffix}"
   force_destroy = true
 }
 
