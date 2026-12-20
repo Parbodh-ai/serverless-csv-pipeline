@@ -27,6 +27,7 @@ resource "aws_security_group" "rds" {
 }
 
 resource "aws_db_instance" "main" {
+  tags              = { Backup = "daily" }
   identifier        = "csv-reports-db"
   engine            = "postgres"
   engine_version    = "16"

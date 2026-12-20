@@ -45,5 +45,6 @@ provider "aws" {
     route53        = var.floci_endpoint
     acm            = var.floci_endpoint
     wafv2          = var.floci_endpoint
+    backup         = var.floci_endpoint
   }
 }
