@@ -16,6 +16,8 @@ docker ps -a --filter "name=floci-aws-" --format "{{.Names}}" |
     Where-Object { $_ -ne "floci-aws-ecr-registry" } |
     ForEach-Object { docker rm -f $_ | Out-Null; Write-Host "   removed $_" }
 
+Write-Host "   waiting 15s - floci restores the old ECR repo a moment after starting..."
+Start-Sleep -Seconds 15
 Write-Host "3. deleting the leftover ECR repo (it survives restarts with the wrong encryption)..."
 aws --endpoint-url $ep ecr delete-repository --repository-name csv-dashboard --force --query "repository.repositoryName" --output text 2>$null
 if ($LASTEXITCODE -ne 0) { Write-Host "   (no leftover repo - fine)" }

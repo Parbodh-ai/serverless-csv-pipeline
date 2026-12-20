@@ -103,3 +103,32 @@ variable "budget_email" {
   type        = string
   default     = "you@example.com"
 }
+
+variable "target" {
+  description = "floci = local emulator (default, also used by CI) | aws = real AWS account"
+  type        = string
+  default     = "floci"
+
+  validation {
+    condition     = contains(["floci", "aws"], var.target)
+    error_message = "target must be \"floci\" or \"aws\"."
+  }
+}
+
+variable "aws_profile" {
+  description = "real AWS only: which ~/.aws profile to log in with"
+  type        = string
+  default     = "csv-lab"
+}
+
+variable "aws_account_id" {
+  description = "real AWS only: Terraform refuses to run against any other account"
+  type        = string
+  default     = ""
+}
+
+variable "dr_region" {
+  description = "second region for disaster recovery copies"
+  type        = string
+  default     = "us-west-2"
+}
