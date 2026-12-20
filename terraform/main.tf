@@ -1,7 +1,7 @@
 # ---------- storage ----------
 resource "aws_s3_bucket" "uploads" {
   tags          = { Backup = "daily" }
-  bucket        = "uploads"
+  bucket        = "uploads${local.name_suffix}"
   force_destroy = true # lets terraform delete it even if it has files
 }
 
@@ -141,6 +141,7 @@ resource "aws_lambda_function" "api" {
     variables = {
       LOCAL_ENDPOINT  = local.lambda_endpoint
       PUBLIC_ENDPOINT = local.public_endpoint
+      BUCKET          = aws_s3_bucket.uploads.bucket
       ADMIN_SECRET_ID = aws_secretsmanager_secret.admin.name # the NAME, never the value
     }
   }

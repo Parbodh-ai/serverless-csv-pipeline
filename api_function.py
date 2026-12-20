@@ -11,7 +11,7 @@ from botocore.config import Config
 ENDPOINT = os.environ.get("LOCAL_ENDPOINT") or None
 PUBLIC_ENDPOINT = os.environ.get("PUBLIC_ENDPOINT") or ENDPOINT
 ADMIN_SECRET_ID = os.environ.get("ADMIN_SECRET_ID")
-BUCKET = "uploads"
+BUCKET = os.environ.get("BUCKET", "uploads")
 
 # s3_public = for making upload links that work from MY laptop
 # s3 = for the lambda's own calls (like delete) from inside docker
