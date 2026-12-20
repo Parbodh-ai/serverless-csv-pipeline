@@ -19,8 +19,8 @@ resource "aws_apigatewayv2_authorizer" "cognito" {
   identity_sources = ["$request.header.Authorization"]
 
   jwt_configuration {
-    audience = [aws_cognito_user_pool_client.app.id]                          # ticket must be for OUR app
-    issuer   = "${var.cognito_issuer_base}/${aws_cognito_user_pool.users.id}" # ticket must come from OUR user pool
+    audience = [aws_cognito_user_pool_client.app.id]                            # ticket must be for OUR app
+    issuer   = "${local.cognito_issuer_base}/${aws_cognito_user_pool.users.id}" # ticket must come from OUR user pool
   }
 }
 

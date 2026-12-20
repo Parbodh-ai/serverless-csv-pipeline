@@ -119,7 +119,7 @@ resource "aws_lambda_function" "processor" {
   timeout          = 30
 
   environment {
-    variables = { LOCAL_ENDPOINT = var.lambda_endpoint }
+    variables = { LOCAL_ENDPOINT = local.lambda_endpoint }
   }
   # run inside the private subnets, behind the lambda security group
   vpc_config {
@@ -139,8 +139,8 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      LOCAL_ENDPOINT  = var.lambda_endpoint
-      PUBLIC_ENDPOINT = var.floci_endpoint
+      LOCAL_ENDPOINT  = local.lambda_endpoint
+      PUBLIC_ENDPOINT = local.public_endpoint
       ADMIN_SECRET_ID = aws_secretsmanager_secret.admin.name # the NAME, never the value
     }
   }

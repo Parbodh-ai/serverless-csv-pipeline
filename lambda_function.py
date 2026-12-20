@@ -9,7 +9,7 @@ import boto3
 
 # when running on floci we pass LOCAL_ENDPOINT, on real AWS it's not set
 # so boto3 just uses the normal AWS endpoints. same code works for both
-ENDPOINT = os.environ.get("LOCAL_ENDPOINT")
+ENDPOINT = os.environ.get("LOCAL_ENDPOINT") or None
 
 s3 = boto3.client("s3", endpoint_url=ENDPOINT)
 dynamodb = boto3.resource("dynamodb", endpoint_url=ENDPOINT)
