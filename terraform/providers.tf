@@ -9,6 +9,14 @@ terraform {
 # point everything at floci with fake creds
 # for real AWS you'd delete the endpoints block + fake keys, rest stays same
 provider "aws" {
+  default_tags {
+    tags = {
+      Project     = "csv-pipeline"
+      Environment = "lab"
+      ManagedBy   = "terraform"
+      CostCenter  = "learning"
+    }
+  }
   region                      = var.region
   access_key                  = "test"
   secret_key                  = "test"
@@ -46,11 +54,20 @@ provider "aws" {
     acm            = var.floci_endpoint
     wafv2          = var.floci_endpoint
     backup         = var.floci_endpoint
+    budgets        = var.floci_endpoint
   }
 }
 
 # second provider for the disaster-recovery region
 provider "aws" {
+  default_tags {
+    tags = {
+      Project     = "csv-pipeline"
+      Environment = "lab"
+      ManagedBy   = "terraform"
+      CostCenter  = "learning"
+    }
+  }
   alias                       = "dr"
   region                      = "us-west-2"
   access_key                  = "test"
@@ -89,5 +106,6 @@ provider "aws" {
     acm            = var.floci_endpoint
     wafv2          = var.floci_endpoint
     backup         = var.floci_endpoint
+    budgets        = var.floci_endpoint
   }
 }

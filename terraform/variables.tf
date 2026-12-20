@@ -97,3 +97,9 @@ variable "domain_name" {
   type        = string
   default     = "example.com"
 }
+
+variable "budget_email" {
+  description = "who gets budget alerts. change to your real email on real AWS"
+  type        = string
+  default     = "you@example.com"
+}
