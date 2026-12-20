@@ -1,10 +1,12 @@
 # ---------- storage ----------
 resource "aws_s3_bucket" "uploads" {
+  tags          = { Backup = "daily" }
   bucket        = "uploads"
   force_destroy = true # lets terraform delete it even if it has files
 }
 
 resource "aws_dynamodb_table" "reports" {
+  tags         = { Backup = "daily" }
   name         = "file_reports"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "file_name"

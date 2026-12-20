@@ -67,3 +67,11 @@ output "app_url" {
 output "name_servers" {
   value = aws_route53_zone.main.name_servers
 }
+
+output "backup_role_arn" {
+  value = aws_iam_role.backup.arn
+}
+
+output "reports_table_arn" {
+  value = aws_dynamodb_table.reports.arn
+}
