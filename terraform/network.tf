@@ -129,11 +129,11 @@ resource "aws_security_group" "endpoints" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "HTTPS from lambda security group only"
+    description     = "HTTPS from lambdas and dashboard tasks"
     from_port       = 443
     to_port         = 443
     protocol        = "tcp"
-    security_groups = [aws_security_group.lambda.id] # refers to a GROUP, not IPs
+    security_groups = [aws_security_group.lambda.id, aws_security_group.dashboard.id] # refers to a GROUP, not IPs
   }
   tags = { Name = "csv-endpoints-sg" }
 }

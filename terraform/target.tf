@@ -8,13 +8,24 @@ locals {
   cognito_issuer_base = local.is_floci ? var.cognito_issuer_base : "https://cognito-idp.${var.region}.amazonaws.com"
 
   # EC2 image: floci accepts a fake id, real AWS needs the real latest Amazon Linux 2023
-  ami_id = local.is_floci ? "ami-amazonlinux2023" : data.aws_ssm_parameter.al2023[0].insecure_value
+  ami_id = local.is_floci ? "ami-amazonlinux2023" : data.aws_ami.al2023[0].id
 }
 
-# AWS publishes the latest AMI id as a public SSM parameter - no hard-coded ids that go stale
-data "aws_ssm_parameter" "al2023" {
-  count = local.is_floci ? 0 : 1
-  name  = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+# newest Amazon-owned Amazon Linux 2023 image (SSM lookup is blocked by the Free plan SCP)
+data "aws_ami" "al2023" {
+  count       = local.is_floci ? 0 : 1
+  most_recent = true
+  owners      = ["amazon"] # only images published by Amazon itself, never a stranger's look-alike
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023.*-kernel-*-x86_64"]
+  }
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
 }
 locals {
   # S3 bucket names are GLOBAL across all AWS customers. on real AWS add our account id so ours are unique

@@ -106,3 +106,30 @@ provider "aws" {
     }
   }
 }
+# CloudFront's WAF and certificates MUST live in us-east-1, whatever region the app runs in
+provider "aws" {
+  alias  = "edge"
+  region = "us-east-1"
+
+  default_tags {
+    tags = local.common_tags
+  }
+
+  profile             = local.is_floci ? null : var.aws_profile
+  access_key          = local.is_floci ? "test" : null
+  secret_key          = local.is_floci ? "test" : null
+  allowed_account_ids = local.is_floci ? null : [var.aws_account_id]
+
+  skip_credentials_validation = local.is_floci
+  skip_requesting_account_id  = local.is_floci
+  skip_metadata_api_check     = local.is_floci
+
+  dynamic "endpoints" {
+    for_each = local.is_floci ? [1] : []
+    content {
+      wafv2 = var.floci_endpoint
+      acm   = var.floci_endpoint
+      sts   = var.floci_endpoint
+    }
+  }
+}

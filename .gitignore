@@ -24,3 +24,6 @@ __pycache__/
 .vscode/
 .idea/
 "@ | Set-Content -Path .gitignore -Encoding ascii
+*.tfplan
+realplan.txt
+destroyplan.txt
