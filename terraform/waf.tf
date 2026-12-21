@@ -1,6 +1,7 @@
 # WAF = the bouncer in front of CloudFront. must be scope CLOUDFRONT + us-east-1.
 
 resource "aws_wafv2_web_acl" "edge" {
+  provider    = aws.edge
   name        = "csv-edge-acl"
   description = "managed protections + rate limit for the frontend"
   scope       = "CLOUDFRONT"

@@ -137,3 +137,8 @@ variable "enable_custom_domain" {
   type        = bool
   default     = null
 }
+variable "db_backup_retention_days" {
+  description = "RDS automatic backups. 7 on floci; the AWS Free plan only allows a short period"
+  type        = number
+  default     = 7
+}

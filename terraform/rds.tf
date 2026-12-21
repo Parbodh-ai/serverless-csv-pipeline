@@ -46,7 +46,7 @@ resource "aws_db_instance" "main" {
   storage_encrypted       = true
   kms_key_id              = aws_kms_key.data.arn
   multi_az                = var.db_multi_az
-  backup_retention_period = 7 # daily automatic backups, kept 7 days
+  backup_retention_period = var.db_backup_retention_days # daily automatic backups, kept 7 days
 
   skip_final_snapshot = true  # practice only! prod: false, so deleting keeps a last backup
   deletion_protection = false # practice only! prod: true

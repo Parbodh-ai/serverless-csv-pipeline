@@ -13,6 +13,7 @@ resource "aws_route53_zone" "main" {
 
 # certificate for CloudFront MUST be in us-east-1
 resource "aws_acm_certificate" "site" {
+  provider          = aws.edge
   count             = local.custom_domain ? 1 : 0
   domain_name       = local.app_domain
   validation_method = "DNS"
@@ -41,6 +42,7 @@ resource "aws_route53_record" "cert_validation" {
 }
 
 resource "aws_acm_certificate_validation" "site" {
+  provider                = aws.edge
   count                   = local.custom_domain ? 1 : 0
   certificate_arn         = aws_acm_certificate.site[0].arn
   validation_record_fqdns = [for r in aws_route53_record.cert_validation : r.fqdn]
